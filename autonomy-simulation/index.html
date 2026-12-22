@@ -42,12 +42,12 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 <figure><img src="img/pipeline.png" alt="Steps of the pipeline from camera image to steering command" loading="lazy">
 <figcaption>What runs on the robot for each frame. The example image is from the training data (lettuce), the field tests were on tomato.</figcaption></figure>
 
-<p>I wrote two methods for the centerline: a robust line fit on the two edges, and a small network called EdgeNet, trained on synthetic masks. I compared them with three simpler methods, first on synthetic and recorded masks and then on the robot. The gain is lower when the estimate is less reliable, and the robot stops if the line is lost for more than half a second.</p>
+<p>I wrote two methods for the centerline: a robust line fit on the two edges (Strip-IRLS), and a small network called EdgeNet, trained on synthetic masks. I compared them with three simpler methods, first on synthetic and recorded masks and then on the robot. The gain is lower when the estimate is less reliable, and the robot stops if the line is lost for more than half a second.</p>
 
 <figure><img src="img/edgenet.png" alt="EdgeNet architecture" loading="lazy">
 <figcaption>EdgeNet: about 0.8 million parameters. It takes the mask and gives the two edges of the path.</figcaption></figure>
 
-<p>In the field I measured the trajectory with a total station. With all five methods the robot followed the row without touching the plants. The RMS distance from the centerline was about 5.5 cm in the short runs at 0.2 m/s and about 9 cm on the full row at 0.5 m/s. In the second part of the row all the runs stay on the same side of the centerline, so most of the error does not depend on the method.</p>
+<p>In the field I measured the trajectory with a total station. The robot followed the row with all five methods. The RMS distance from the centerline was about 5.5 cm in the short runs at 0.2 m/s and about 9 cm on the full row at 0.5 m/s. In the second part of the row all the runs stay on the same side of the centerline, so most of the error does not depend on the method.</p>
 
 <figure><img src="img/field.png" alt="Measured trajectories along the full row" loading="lazy">
 <figcaption>Full row at 0.5 m/s, one run for each method.</figcaption></figure>
@@ -65,7 +65,7 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 <figure><img src="img/ekf_gazebo.png" alt="EKF, odometry and ground truth trajectories in Gazebo" loading="lazy">
 <figcaption>Gazebo, axes in meters: the odometry covers the ground truth line, the EKF moves away from it near the corners.</figcaption></figure>
 
-<p>In Gazebo the odometry was almost perfect, so the filter could not improve it and was in fact worse. On the real robot the estimate followed the loop, with small corrections at the markers and one jump of about 1 m near the end.</p>
+<p>In Gazebo the EKF was worse than the odometry, which is almost perfect in the simulation. On the real robot the estimate followed the loop, with small corrections at the markers and one jump of about 1 m near the end.</p>
 
 <p>We had no ground truth on the real robot, so we cannot say if the EKF or the odometry was closer. The filter also accepts every marker reading. I would start by adding a check on the innovation.</p>
 
@@ -84,7 +84,7 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 
 <p>In the last part we generated the C code and ran it on an Arduino Uno simulated in SimulIDE. The vehicle model was given by the course.</p>
 
-<p>There is one error left in the chart: 1/3 and 3/2 are integer divisions, so the gradual braking zone does not work as specified. It needs 1.0/3.0 and 3.0/2.0.</p>
+<p>In the version we delivered the gradual braking zone does not work as specified, because 1/3 and 3/2 are integer divisions in the chart. It needs 1.0/3.0 and 3.0/2.0.</p>
 
 <h2 id="satellite">Satellite attitude control</h2>
 <p class="info">Lab of the Nonlinear Control course, 2026. MATLAB, Simulink</p>
