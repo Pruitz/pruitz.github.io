@@ -61,7 +61,7 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 
 <p>I wrote two methods for the centerline: a robust line fit on the two edges (Strip-IRLS), and a small network called EdgeNet, trained on synthetic masks. I compared them with three simpler methods, first on synthetic and recorded masks and then on the robot. </p>
 
-<p>The controller works on the lateral error of the centerline in the image. The error goes through a low-pass filter, with a coefficient that depends on the real time between frames, because the frame rate is not constant. A jump that lasts only one frame is ignored. The command is proportional to the error and limited by the maximum steering angle of 30&deg;. The front and rear wheels turn by the same angle in opposite directions. The gain is lower when the estimate is less reliable, and the robot stops if the line is lost for more than half a second.</p>
+<p>The controller works on the lateral error of the centerline in the image. The error goes through a low-pass filter, with a coefficient that depends on the real time between frames, because the frame rate is not constant. The current version also ignores a jump that lasts only one frame. The command is proportional to the error and limited by the maximum steering angle of 30&deg;. The front and rear wheels turn by the same angle in opposite directions. The gain is lower when the estimate is less reliable, and the robot stops if the line is lost for more than half a second.</p>
 
 <figure><img src="img/edgenet.png" alt="EdgeNet architecture" loading="lazy">
 <figcaption>EdgeNet: about 0.8 million parameters. It takes the mask and gives the two edges of the path.</figcaption></figure>

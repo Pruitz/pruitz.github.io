@@ -41,7 +41,7 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 <figure><img src="img/labels.jpg" alt="Greenhouse images with their automatic labels" loading="lazy">
 <figcaption>Some training images with the labels made by SAM 3. I left the errors in.</figcaption></figure>
 
-<p>I chose LR-ASPP because it is 7 to 11 times faster than FCN and DeepLabV3 and loses about one point of mIoU. Everything runs in one ROS 2 node, in a Docker container on the robot. With the debug video off a frame takes 11 to 26 ms, depending on the method used for the centerline.</p>
+<p>I chose LR-ASPP because on the training GPU it was 7 to 11 times faster than FCN and DeepLabV3, and it loses about one point of mIoU. On the robot the network, the centerline and the controller run in one ROS 2 node, in a Docker container. With the debug video off a frame takes 11 to 26 ms on the Jetson, depending on the method used for the centerline.</p>
 
 <figure><img src="img/pipeline.png" alt="Steps of the pipeline from camera image to steering command" loading="lazy">
 <figcaption>What runs on the robot for each frame. The example image is from the training data (lettuce), the field tests were on tomato.</figcaption></figure>
