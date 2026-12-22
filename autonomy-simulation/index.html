@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Emanuele Pruiti - University projects</title>
+<style>
+body { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; font: 17px/1.55 Georgia, "Times New Roman", serif; color: #222; background: #fff; }
+h1 { font-size: 30px; margin: 0; }
+h2 { font-size: 23px; margin: 44px 0 2px; padding-top: 14px; border-top: 1px solid #bbb; }
+a { color: #1a4f8b; }
+.info { color: #666; font-size: 15px; margin: 0 0 12px; }
+figure { margin: 18px 0; }
+img, video { width: 100%; height: auto; display: block; }
+figcaption { color: #666; font-size: 14px; margin-top: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Emanuele Pruiti</h1>
+<p class="info">MSc in Mechatronic Engineering, Politecnico di Torino &middot; Turin, Italy<br>
+<a href="https://www.linkedin.com/in/emanuele-pruiti-366322293/">LinkedIn</a> &middot; <a href="https://github.com/Pruitz/ros2_ws_jetson">Thesis code on GitHub</a></p>
+
+<p>These are the main projects of my master's degree. The thesis is my own work, two were group projects and the last one is a course lab.</p>
+
+<p><a href="#thesis">Thesis: row following with a camera</a><br>
+<a href="#ekf">EKF localization on a TurtleBot</a><br>
+<a href="#pedal">One-pedal driving controller</a><br>
+<a href="#satellite">Satellite attitude control</a></p>
+
+<h2 id="thesis">Row following with a camera (master's thesis)</h2>
+<p class="info">Individual work, PIC4SeR lab, 2025-2026. Python, PyTorch, ROS 2, Docker, NVIDIA Jetson AGX Orin</p>
+
+<p>GNSS is often poor inside a greenhouse, so I used only one RGB camera, without LiDAR.</p>
+
+<figure><video controls preload="none" poster="img/robot.jpg" src="img/robot.mp4"></video>
+<figcaption>The robot in the tomato row during the field tests, November 2026.</figcaption></figure>
+
+<p>A segmentation network (LR-ASPP) finds the path in the image. I trained it on 1959 images labeled automatically with SAM 3, without correcting the labels. From the mask I extract the centerline, and a proportional controller steers the four wheels.</p>
+
+<figure><img src="img/pipeline.png" alt="Steps of the pipeline from camera image to steering command" loading="lazy">
+<figcaption>What runs on the robot for each frame. The example image is from the training data (lettuce), the field tests were on tomato.</figcaption></figure>
+
+<p>I wrote two methods for the centerline: a robust line fit on the two edges, and a small network called EdgeNet, trained on synthetic masks. I compared them with three simpler methods, first on synthetic and recorded masks and then on the robot. The gain is lower when the estimate is less reliable, and the robot stops if the line is lost for more than half a second.</p>
+
+<figure><img src="img/edgenet.png" alt="EdgeNet architecture" loading="lazy">
+<figcaption>EdgeNet: about 0.8 million parameters. It takes the mask and gives the two edges of the path.</figcaption></figure>
+
+<p>In the field I measured the trajectory with a total station. With all five methods the robot followed the row without touching the plants. The RMS distance from the centerline was about 5.5 cm in the short runs at 0.2 m/s and about 9 cm on the full row at 0.5 m/s. In the second part of the row all the runs stay on the same side of the centerline, so most of the error does not depend on the method.</p>
+
+<figure><img src="img/field.png" alt="Measured trajectories along the full row" loading="lazy">
+<figcaption>Full row at 0.5 m/s, one run for each method.</figcaption></figure>
+
+<p><b>Limits.</b> One row, one crop and one day of tests. There is no obstacle detection, and a wrong mask that lasts for several frames can still steer the robot towards the plants.</p>
+
+<h2 id="ekf">EKF localization on a TurtleBot</h2>
+<p class="info">Group of four, Service Robotics course, 2025-2026. Python, ROS 2, Gazebo, TurtleBot3</p>
+
+<p>The filter estimates the position of the robot from wheel odometry and from markers seen by the camera, whose positions are known. The prediction runs at 20 Hz and every marker gives a correction in range and bearing. We also wrote a version with five states that uses the IMU.</p>
+
+<figure><img src="img/ekf_real.png" alt="EKF and odometry trajectories on the real robot" loading="lazy">
+<figcaption>Real robot: EKF and odometry, axes in meters.</figcaption></figure>
+
+<figure><img src="img/ekf_gazebo.png" alt="EKF, odometry and ground truth trajectories in Gazebo" loading="lazy">
+<figcaption>Gazebo, axes in meters: the odometry covers the ground truth line, the EKF moves away from it near the corners.</figcaption></figure>
+
+<p>In Gazebo the odometry was almost perfect, so the filter could not improve it and was in fact worse. On the real robot the estimate followed the loop, with small corrections at the markers and one jump of about 1 m near the end.</p>
+
+<p>We had no ground truth on the real robot, so we cannot say if the EKF or the odometry was closer. The filter also accepts every marker reading. I would start by adding a check on the innovation.</p>
+
+<h2 id="pedal">One-pedal driving controller</h2>
+<p class="info">Group of two, Model-Based Software Design course, 2025. Simulink, Stateflow, Embedded Coder</p>
+
+<p>One pedal controls both acceleration and regenerative braking of an electric car. We started from the hazard analysis (ISO 26262), wrote the safety goals and then built the controller: a Stateflow chart for the gear and the torque, with checks around it.</p>
+
+<figure><a href="img/controller.png"><img src="img/controller.png" alt="Simulink model of the controller" loading="lazy"></a>
+<figcaption>The controller in Simulink. Click to enlarge.</figcaption></figure>
+
+<p>The pedal has three sensors. If one is different, the controller uses the other two and reduces the torque to 40%. If all three are different, or a signal is not valid, the torque goes to zero and a warning is shown. We tested this in Model-in-the-Loop by injecting faults in the sensors and in the brake and speed signals.</p>
+
+<figure><img src="img/range_fault.png" alt="Torque going to zero when the pedal signal is above one" loading="lazy" style="max-width:560px">
+<figcaption>Fault test: when the pedal signal goes above 1, the torque goes to zero and the warning turns on. The torque (N&middot;m) is cut at the top of the plot.</figcaption></figure>
+
+<p>In the last part we generated the C code and ran it on an Arduino Uno simulated in SimulIDE. The vehicle model was given by the course.</p>
+
+<p>There is one error left in the chart: 1/3 and 3/2 are integer divisions, so the gradual braking zone does not work as specified. It needs 1.0/3.0 and 3.0/2.0.</p>
+
+<h2 id="satellite">Satellite attitude control</h2>
+<p class="info">Lab of the Nonlinear Control course, 2026. MATLAB, Simulink</p>
+
+<p>A satellite starts with a large attitude error and is tumbling. The controller has to stop it in a fixed attitude. It uses quaternions and the Euler equation of a rigid body. The control law is u = k<sub>p</sub> q<sub>e</sub> &minus; k<sub>d</sub> &omega;, where q<sub>e</sub> is the vector part of the attitude error, with both gains equal to 600.</p>
+
+<figure><img src="img/loop.png" alt="Simulink closed loop with controller, Euler equation and quaternion kinematics" loading="lazy">
+<figcaption>Simulink model.</figcaption></figure>
+
+<figure><img src="img/attitude.png" alt="Quaternion and angular rate over 300 seconds" loading="lazy">
+<figcaption>Quaternion and angular rate. The satellite settles in about 200 s.</figcaption></figure>
+
+<p>This is only a simulation, with ideal sensors and no torque limit. The initial rotation carries the satellite past 180&deg;. From there the shorter way would be to continue, but the control law does not check this and brings it back.</p>
+
+</body>
+</html>
