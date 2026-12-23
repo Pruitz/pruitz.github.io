@@ -32,9 +32,6 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 
 <p class="info">Python, PyTorch, ROS 2, NVIDIA Jetson, Simulink &middot; computer vision, control, Software-in-the-Loop simulation, field tests</p>
 
-<figure><video controls muted playsinline preload="none" poster="img/robot_view.jpg" src="img/robot_view.mp4" aria-label="Robot camera view with the estimated path edges and centerline"></video>
-<figcaption>Field test on the full row at 0.5 m/s, seen by the robot camera. Blue and green: estimated path edges. Red: estimated centerline.</figcaption></figure>
-
 <ul class="facts">
 <li><b>About 5.5 cm</b> RMS distance from the centerline at 0.2 m/s and 9 cm at 0.5 m/s, in a row about 1 m wide</li>
 <li><b>20 field runs</b> with 5 methods, measured with a total station</li>
@@ -42,8 +39,8 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 </ul>
 
 <p><a href="#thesis">Thesis: row following with a camera</a><br>
-<a href="#pedal">Fault handling in a one-pedal controller</a><br>
-<a href="#ekf">Sensor fusion with an EKF</a><br>
+<a href="#ekf">Localization of a mobile robot with an EKF</a><br>
+<a href="#pedal">One-pedal controller with functional safety</a><br>
 <a href="#satellite">Satellite attitude control</a></p>
 
 <h2 id="thesis">Row following with a camera (master's thesis)</h2>
@@ -54,12 +51,17 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 <figure><video controls preload="none" poster="img/robot.jpg" src="img/robot.mp4"></video>
 <figcaption>The robot in the tomato row during the field tests, November 2026.</figcaption></figure>
 
+<figure><video controls muted playsinline preload="none" poster="img/robot_view.jpg" src="img/robot_view.mp4" aria-label="Robot camera view with the estimated path edges and centerline"></video>
+<figcaption>The same row seen by the robot camera, full row at 0.5 m/s. Blue and green: estimated path edges. Red: estimated centerline, which the robot follows.</figcaption></figure>
+
 <p><b>Perception.</b> A segmentation network (LR-ASPP) finds the path in the image. I trained it on 1959 images of lettuce, tomato and cucumber. SAM 3 labeled them automatically, and I did not correct the labels. To measure the quality, I trained the same network without the test images. On lettuce images between parallel rows, its path mask reaches an IoU of about 0.91, against 0.96 with manual labels. On all the lettuce test images it drops to 0.64, mostly because of viewpoints that the robot never has.</p>
 
 <figure><img src="img/pipeline.png" alt="Steps of the pipeline from camera image to steering command" loading="lazy">
 <figcaption>What runs on the robot for each frame. The example image is from the training data (lettuce). The field tests were on tomato.</figcaption></figure>
 
-<p><b>Navigation.</b> I developed two methods to get the centerline from the mask: a robust line fit on the two edges (Strip-IRLS) and a small network trained on synthetic masks (EdgeNet). I compared them with three methods from the literature: center points, RANSAC on the edges, and column histogram. A proportional controller steers the four wheels. It steers less when the estimate is less reliable, and stops the robot if the line is lost for more than half a second. On the Jetson one image takes 11 to 26 ms, depending on the method. With the debug video on, as in the field tests, it takes 41 to 58 ms.</p>
+<p><b>Navigation.</b> I developed two methods to get the centerline from the mask: a robust line fit on the two edges (Strip-IRLS) and a small network trained on synthetic masks (EdgeNet). I compared them with three methods from the literature: center points, RANSAC on the edges, and column histogram. All five have the same interface, so a launch parameter selects the one to run. A proportional controller steers the four wheels. It steers less when the estimate is less reliable, and stops the robot if the line is lost for more than half a second. On the Jetson one image takes 11 to 26 ms, depending on the method. With the debug video on, as in the field tests, it takes 41 to 58 ms.</p>
+
+<p><b>Offline tests.</b> I compared the five methods on synthetic masks with disturbances, such as adjacent or curved corridors, and on 255 real frames where I marked the path edges by hand. On the real frames, large errors were 2.4% for Strip-IRLS and 4.7% for EdgeNet. For the three methods from the literature they were between 1.6% and 14.9%.</p>
 
 <p><b>Software-in-the-Loop simulation.</b> Before the field, I tested the closed loop on a computer. A virtual camera node takes a real image of a row and shifts it according to the simulated position and heading of the robot, with its four-wheel steering and the 30&deg; steering limit. The controller node runs without changes, as on the robot. The simulation uses a single image, not a 3D environment.</p>
 
@@ -70,7 +72,17 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 
 <p>The tests were in one row, on one day, and there is no obstacle detection yet.</p>
 
-<h2 id="pedal">Fault handling in a one-pedal controller</h2>
+<h2 id="ekf">Localization of a mobile robot with an EKF</h2>
+<p class="info">Service Robotics course, 2025-2026. Python, ROS 2, Gazebo, TurtleBot3</p>
+
+<p>The filter estimates the position of the robot from wheel odometry and from camera views of markers. The marker positions are known. We tested it in Gazebo and on a real TurtleBot3. A second version, tested in Gazebo, also uses the IMU.</p>
+
+<figure><img src="img/ekf_real.png" alt="EKF and odometry trajectories on the real robot" loading="lazy">
+<figcaption>Real robot: EKF and odometry, axes in meters.</figcaption></figure>
+
+<p>On the real robot we had no ground truth. The estimate jumped by about 1 m after one marker reading, and later gave invalid values. In Gazebo the EKF was worse than the odometry, which is almost perfect there. A later check of our code found an error: it added random noise to the predicted state, while in an EKF the noise belongs only in the covariances.</p>
+
+<h2 id="pedal">One-pedal controller with functional safety</h2>
 <p class="info">Model-Based Software Design course, 2025. Simulink, Stateflow, Embedded Coder</p>
 
 <p>One pedal controls both acceleration and regenerative braking of an electric car. We started from the hazard analysis (ISO 26262), wrote the safety goals, then built the controller and injected faults in Model-in-the-Loop simulation.</p>
@@ -81,16 +93,6 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 <figcaption>Fault test: when the pedal signal goes above 1, the torque goes to zero and the warning turns on. The top of the torque curve (N&middot;m) is outside the plot.</figcaption></figure>
 
 <p>We also generated the C code and ran it on a simulated Arduino Uno. The version we delivered still has defects. For example, the gradual braking zone does not work as specified, because of two integer divisions in the Stateflow chart.</p>
-
-<h2 id="ekf">Sensor fusion with an EKF</h2>
-<p class="info">Service Robotics course, 2025-2026. Python, ROS 2, Gazebo, TurtleBot3</p>
-
-<p>The filter estimates the position of the robot from wheel odometry and from camera views of markers. The marker positions are known. We tested it in Gazebo and on a real TurtleBot3. A second version, tested in Gazebo, also uses the IMU.</p>
-
-<figure><img src="img/ekf_real.png" alt="EKF and odometry trajectories on the real robot" loading="lazy">
-<figcaption>Real robot: EKF and odometry, axes in meters.</figcaption></figure>
-
-<p>On the real robot we had no ground truth. The estimate jumped by about 1 m after one marker reading, and later gave invalid values. In Gazebo the EKF was worse than the odometry, which is almost perfect there. A later check of our code found an error: it added random noise to the predicted state, while in an EKF the noise belongs only in the covariances.</p>
 
 <h2 id="satellite">Satellite attitude control</h2>
 <p class="info">Nonlinear Control course lab, 2026. MATLAB, Simulink</p>
