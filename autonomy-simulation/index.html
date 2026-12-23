@@ -37,6 +37,8 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 
 <p>GNSS is often poor inside a greenhouse, and 3D LiDAR sensors are expensive. My software guides the robot with only one RGB camera.</p>
 
+<p>I tested it on the real robot in 20 field runs, with five methods to find the centerline, and measured the trajectory with a total station. In a row about 1 m wide, the RMS distance from the centerline was about 5.5 cm at 0.2 m/s and 9 cm at 0.5 m/s. When the estimate is unreliable the robot steers less, and if the line is lost for more than 0.5 s it stops.</p>
+
 <figure><video controls preload="none" poster="img/robot.jpg" src="img/robot.mp4"></video>
 <figcaption>The robot in the tomato row during the field tests, November 2026.</figcaption></figure>
 
