@@ -22,7 +22,7 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 <p class="info">MSc in Mechatronic Engineering, Politecnico di Torino &middot; Turin, Italy<br>
 <a href="https://www.linkedin.com/in/emanuele-pruiti-366322293/">LinkedIn</a> &middot; <a href="https://github.com/Pruitz/ros2_ws_jetson">Thesis code on GitHub</a></p>
 
-<p>These are the main projects of my master's degree. The thesis is my own work, two were group projects and the last one is a course lab.</p>
+<p>These are the main projects of my master's degree.</p>
 
 <p><a href="#thesis">Thesis: row following with a camera</a><br>
 <a href="#ekf">EKF localization on a TurtleBot</a><br>
@@ -30,7 +30,7 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 <a href="#satellite">Satellite attitude control</a></p>
 
 <h2 id="thesis">Row following with a camera (master's thesis)</h2>
-<p class="info">Individual work, PIC4SeR lab, 2025-2026. Python, PyTorch, ROS 2, Docker, NVIDIA Jetson AGX Orin</p>
+<p class="info">PIC4SeR lab, 2025-2026. Python, PyTorch, ROS 2, Docker, NVIDIA Jetson AGX Orin</p>
 
 <p>GNSS is often poor inside a greenhouse, so I used only one RGB camera, without LiDAR.</p>
 
@@ -56,7 +56,7 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 <figcaption>Full row at 0.5 m/s, one run for each method.</figcaption></figure>
 
 <h2 id="ekf">EKF localization on a TurtleBot</h2>
-<p class="info">Group of four, Service Robotics course, 2025-2026. Python, ROS 2, Gazebo, TurtleBot3</p>
+<p class="info">Service Robotics course, 2025-2026. Python, ROS 2, Gazebo, TurtleBot3</p>
 
 <p>The filter estimates the position of the robot from wheel odometry and from markers seen by the camera, whose positions are known. The prediction runs at 20 Hz and every marker gives a correction in range and bearing. We also wrote a version with five states that uses the IMU.</p>
 
@@ -71,7 +71,7 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 <p>We had no ground truth on the real robot, so we cannot say if the EKF or the odometry was closer. The filter also accepts every marker reading. I would start by adding a check on the innovation.</p>
 
 <h2 id="pedal">One-pedal driving controller</h2>
-<p class="info">Group of two, Model-Based Software Design course, 2025. Simulink, Stateflow, Embedded Coder</p>
+<p class="info">Model-Based Software Design course, 2025. Simulink, Stateflow, Embedded Coder</p>
 
 <p>One pedal controls both acceleration and regenerative braking of an electric car. We started from the hazard analysis (ISO 26262), wrote the safety goals and then built the controller: a Stateflow chart for the gear and the torque, with checks around it.</p>
 
