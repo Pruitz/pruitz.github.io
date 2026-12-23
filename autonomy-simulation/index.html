@@ -28,15 +28,7 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 <p class="info">MSc in Mechatronic Engineering, Politecnico di Torino &middot; Turin, Italy<br>
 <a href="https://www.linkedin.com/in/emanuele-pruiti-366322293/">LinkedIn</a> &middot; <a href="https://github.com/Pruitz/ros2_ws_jetson">Thesis code on GitHub</a></p>
 
-<p>Autonomous row following without GNSS, from simulation to tests on a real robot. My main project is my master's thesis: software that guides a robot along a crop row with one RGB camera.</p>
-
-<p class="info">Python, PyTorch, ROS 2, NVIDIA Jetson, Simulink &middot; computer vision, control, Software-in-the-Loop simulation, field tests</p>
-
-<ul class="facts">
-<li><b>About 5.5 cm</b> RMS distance from the centerline at 0.2 m/s and 9 cm at 0.5 m/s, in a row about 1 m wide</li>
-<li><b>20 field runs</b> with 5 methods, measured with a total station</li>
-<li><b>Safe stop</b> if the line is lost for more than 0.5 s, and less steering when the estimate is unreliable</li>
-</ul>
+<p>The main projects of my master's degree: robot navigation, localization and control, in simulation and on real robots.</p>
 
 <p><a href="#thesis">Thesis: row following with a camera</a><br>
 <a href="#ekf">Localization of a mobile robot with an EKF</a><br>
@@ -47,6 +39,12 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 <p class="info">PIC4SeR lab, 2025-2026. Python, PyTorch, ROS 2, Docker, NVIDIA Jetson AGX Orin</p>
 
 <p>GNSS is often poor inside a greenhouse, and 3D LiDAR sensors are expensive. My software guides the robot with only one RGB camera.</p>
+
+<ul class="facts">
+<li><b>About 5.5 cm</b> RMS distance from the centerline at 0.2 m/s and 9 cm at 0.5 m/s, in a row about 1 m wide</li>
+<li><b>20 field runs</b> with 5 methods, measured with a total station</li>
+<li><b>Safe stop</b> if the line is lost for more than 0.5 s, and less steering when the estimate is unreliable</li>
+</ul>
 
 <figure><video controls preload="none" poster="img/robot.jpg" src="img/robot.mp4"></video>
 <figcaption>The robot in the tomato row during the field tests, November 2026.</figcaption></figure>
@@ -97,7 +95,15 @@ td:last-child, th:last-child { text-align: right; padding-right: 0; white-space:
 <h2 id="satellite">Satellite attitude control</h2>
 <p class="info">Nonlinear Control course lab, 2026. MATLAB, Simulink</p>
 
-<p>A simulation of a tumbling satellite, with quaternions and the rigid-body equations. The controller brings it to a fixed attitude. It settles in a little over 200 s, with ideal sensors and no torque limit.</p>
+<p>A satellite starts with a large attitude error and is tumbling. The controller has to stop it in a fixed attitude. It uses quaternions and the Euler equation of a rigid body. The control law is u = k<sub>p</sub> q<sub>e</sub> &minus; k<sub>d</sub> &omega;, where q<sub>e</sub> is the vector part of the attitude error, with both gains equal to 600.</p>
+
+<figure><img src="img/loop.png" alt="Simulink closed loop with controller, Euler equation and quaternion kinematics" loading="lazy">
+<figcaption>Simulink model.</figcaption></figure>
+
+<figure><img src="img/attitude.png" alt="Quaternion and angular rate over 300 seconds" loading="lazy">
+<figcaption>Quaternion and angular rate. The satellite settles in a little over 200 s.</figcaption></figure>
+
+<p>This is only a simulation, with ideal sensors and no torque limit. The initial rotation carries the satellite past 180&deg;. From there the shorter way would be to continue, but the control law does not check this and brings it back.</p>
 
 </body>
 </html>
