@@ -42,12 +42,15 @@ figcaption { color: #666; font-size: 14px; margin-top: 5px; }
 <figure><img src="img/pipeline.png" alt="Steps of the pipeline from camera image to steering command" loading="lazy">
 <figcaption>What runs on the robot for each frame. The example image is from the training data (lettuce), the field tests were on tomato.</figcaption></figure>
 
-<p>I wrote two methods for the centerline: a robust line fit on the two edges (Strip-IRLS), and a small network called EdgeNet, trained on synthetic masks. I compared them with three simpler methods, first on synthetic and recorded masks and then on the robot. The gain is lower when the estimate is less reliable, and the robot stops if the line is lost for more than half a second.</p>
+<p>I wrote two methods for the centerline: a robust line fit on the two edges (Strip-IRLS), and a small network called EdgeNet, trained on synthetic masks. I compared them with three methods from the literature, first on synthetic and recorded masks and then on the robot. The gain is lower when the estimate is less reliable, and the robot stops if the line is lost for more than half a second.</p>
 
 <figure><img src="img/edgenet.png" alt="EdgeNet architecture" loading="lazy">
 <figcaption>EdgeNet: about 0.8 million parameters. It takes the mask and gives the two edges of the path.</figcaption></figure>
 
 <p>In the field I measured the trajectory with a total station. The robot followed the row with all five methods. The RMS distance from the centerline was about 5.5 cm in the short runs at 0.2 m/s and about 9 cm on the full row at 0.5 m/s. In the second part of the row all the runs stay on the same side of the centerline, so most of the error does not depend on the method.</p>
+
+<figure><video controls muted playsinline preload="none" poster="img/robot_view.jpg" src="img/robot_view.mp4" aria-label="Robot camera view with the estimated path edges and centerline"></video>
+<figcaption>Robot camera on the full row at 0.5 m/s, with Strip-IRLS on the network's mask. Blue and green: path edges. Red: centerline. Magenta: lateral error. In a few frames no centerline is found and no lines are drawn.</figcaption></figure>
 
 <figure><img src="img/field.png" alt="Measured trajectories along the full row" loading="lazy">
 <figcaption>Full row at 0.5 m/s, one run for each method.</figcaption></figure>
